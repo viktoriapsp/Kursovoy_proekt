@@ -99,7 +99,6 @@ double calculate_q(double x)
 
 int determine_state(double q)
 {
-    /* Правила определения состояния будут добавлены на этапе КТ2. */
     (void)q;
     return 0;
 }
@@ -114,7 +113,6 @@ void print_state(int state)
 
 void calculate_statistics(const double q_values[], int count)
 {
-    /* Статистическая обработка будет добавлена на следующем этапе. */
     (void)q_values;
     (void)count;
 }
