@@ -6,10 +6,19 @@
 #define MAX_X 70.0
 #define LIMIT_1 20.0
 #define LIMIT_2 45.0
+#define CENTER_X 32.5
+#define DIVISOR_FIRST 6.0
+#define ADD_FIRST 10.0
+#define COEFF_SECOND 3.0
+#define ADD_SECOND 50.0
+#define COEFF_THIRD 2.0
+#define ADD_THIRD 60.0
+#define OFFSET_THIRD 1.0
 
 int read_x(double *x);
 int is_valid_x(double x);
 double calculate_q(double x);
+int determine_state(double q);
 
 int main(void)
 {
@@ -72,16 +81,22 @@ double calculate_q(double x)
 
     if (x < LIMIT_1)
     {
-        result = ((x - LIMIT_1) * (x - LIMIT_1)) / 6.0 + 10.0;
+        result = ((x - LIMIT_1) * (x - LIMIT_1)) / DIVISOR_FIRST + ADD_FIRST;
     }
     else if (x <= LIMIT_2)
     {
-        result = 3.0 * (x - 32.5) + 50.0;
+        result = COEFF_SECOND * (x - CENTER_X) + ADD_SECOND;
     }
     else
     {
-        result = 2.0 * sqrt(x - LIMIT_2 + 1.0) + 60.0;
+        result = COEFF_THIRD * sqrt(x - LIMIT_2 + OFFSET_THIRD) + ADD_THIRD;
     }
 
     return result;
+}
+
+int determine_state(double q)
+{
+    (void)q;
+    return 0;
 }
