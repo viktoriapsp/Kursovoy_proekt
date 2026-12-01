@@ -1,76 +1,53 @@
-
 #include <stdio.h>
-#include <math.h>
+#include <locale.h>
+#include "data.h"
+#include "processing.h"
 
-#define X_MIN 5.0
-#define X_MAX 70.0
-#define Q0 50.0
-#define DELTA_Q 7.0
-
-int read_x(double *x);
-int check_x(double x);
-double calculate_q(double x);
-int determine_state(double q);
-void print_result(double q, int state);
+char file_name[100] = "measurements.txt";
 
 int main(void)
 {
-    double x, q;
-    int state;
-    printf("Мониторинг реактора: расход азота\n");
-    printf("Введите расход азота X (от 5 до 70 л/мин): ");
+    setlocale(LC_ALL, "RUS");
+    setlocale(LC_NUMERIC, "C");
 
-    if (read_x(&x) == 0)
+    char line[100];
+    int choice = -1;
+
+    welcome();
+
+    while (choice != 0)
     {
-        printf("Ошибка ввода.\n");
-        return 1;
+        printf("\n----------------------------------\n");
+        printf("Файл: %s\n", file_name);
+        printf("----------------------------------\n");
+        printf("1 - Обработать файл\n");
+        printf("2 - Выбрать другой файл\n");
+        printf("0 - Выход\n");
+        printf("Ваш выбор: ");
+
+        if (read_line(stdin, line, 100) == 0)
+        {
+            break;
+        }
+
+        sscanf(line, "%d", &choice);
+
+        if (choice == 1)
+        {
+            open_file(file_name);
+        }
+        else if (choice == 2)
+        {
+            printf("Введите имя файла: ");
+            read_line(stdin, file_name, 100);
+        }
+        else if (choice != 0)
+        {
+            printf("Нет такого пункта!\n");
+        }
     }
 
-    if (check_x(x) == 0)
-    {
-        printf("Ошибка: X должен быть от 5 до 70.\n");
-        return 1;
-    }
-
-    q = calculate_q(x);
-    state = determine_state(q);
-    print_result(q, state);
+    printf("Программа завершена.\n");
 
     return 0;
-}
-
-int read_x(double *x)
-{
-    return scanf("%lf", x) == 1;
-}
-
-int check_x(double x)
-{
-    return x >= X_MIN && x <= X_MAX;
-}
-
-double calculate_q(double x)
-{
-    if (x < 20.0)
-        return (x - 20.0) * (x - 20.0) / 6.0 + 10.0;
-
-    if (x <= 45.0)
-        return 3.0 * (x - 32.5) + 50.0;
-
-    return 2.0 * sqrt(x - 45.0 + 1.0) + 60.0;
-}
-
-int determine_state(double q)
-{
-    return fabs(q - Q0) > DELTA_Q;
-}
-
-void print_result(double q, int state)
-{
-    printf("Q = %.2f\n", q);
-
-    if (state == 1)
-        printf("Состояние: ОТКЛОНЕНИЕ\n");
-    else
-        printf("Состояние: НОРМА\n");
 }
