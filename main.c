@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <locale.h>
+#include <math.h>
 
 #define MIN_X 5.0
 #define MAX_X 70.0
