@@ -1,151 +1,97 @@
-# Мониторинг реактора: расход азота
+# Мониторинг реактора: расход азота (X)
 
-> Курсовой проект по дисциплине «Основы программирования и алгоритмизации».  
-> Вариант 33. Язык программирования: C.
+## Постановка задач
 
-## 1. Постановка задачи
+Датчик технологической установки работает непрерывно и формирует последовательность показаний расхода азота (X) в реакторе:
 
-Программа получает одно вещественное показание расхода азота $X$ в реакторе. Допустимая область входных значений: $X \in [5; 70]$.
+  * `X(1), X(2),...,X(n)`.
 
-Для оценки показания вычисляется индикатор $Q(X)$ по заданной кусочной функции:
+Для оценки текущего состояния технологического процесса каждое измерение `X(i)` преобразуется в индикатор `Q(i)` с помощью индивидуальной кусочной функции:
 
-- при $5 \le X < 20$ используется первая ветвь;
-- при $20 \le X \le 45$ используется вторая ветвь;
-- при $45 < X \le 70$ используется третья ветвь.
+  * `Q(i)=F(X(i))`.
 
-Если введённое значение не входит в допустимый диапазон, программа сообщает об ошибке. Контрольный пример: при $X=32.50$ ожидаемое значение индикатора $Q=50.00$.
+Функция преобразования `F(X)` задается следующим образом:
 
-## 2. Входные и выходные данные
+  * `X<20: Q(X)=((X-20)^2)/6 + 10`.
+  * `20<=X<=45: Q(X)=3*(X-32.5)+50`.
+  * `X>45: Q(X)=2*sqrt(X-45+1)+60`.
 
-| Обозначение | Тип | Назначение | Допустимые значения |
-|:--|:--|:--|:--|
-| (X) | `double` | Входное значение расхода азота | ([5;70]) |
-| (Q) | `double` | Результат преобразования | Вычисляется по функции (Q(X)) |
+Для подтверждения корректности реализации алгоритма преобразования показаний (пункт 1) выполняется проверка на основе контрольного примера: При входном значении `X=32.50`, ожидаемое значение индикатора `Q` должно составлять `50.00`.
 
-Пользователь вводит одно вещественное значение (X). До выполнения расчёта программа проверяет корректность ввода и принадлежность значения допустимому диапазону.
+## Задание 1
 
-## 3. Математическая модель
+## Алгоритм и блок-схема
 
-Расход азота \(Q(X)\) вычисляется в зависимости от значения параметра \(X\).
+### Алгоритм
 
-При \(5 \le X < 20\):
+1. Программа запускается.
+2. Дальше управление передается функции start.
+3. В функции start у пользователя запрашивается значение X (в пределах от 5 до 70) и считывается с клавиатуры.
+4. Затем проверяется введенное число:
+   * Если X в пределах от 5 до 70, вызывается функция Q(X), и результат выводится на экран.
+   * Если число не входит в этот диапазон, программа выводит сообщение об ошибке.
+5. Внутри функции Q(X) происходит расчет:
+   * если X меньше 20, считаем по формуле `((X-20)^2)/6 + 10`;
+   * если X от 20 до 45, считаем по `3*(X-32.5)+50`;
+   * если X больше 45, считаем по `2*sqrt(X-45+1)+60`.
+6. Функция Q возвращает готовый результат.
+7. Программа заканчивает работу.
 
-$$
-Q(X)=\frac{(X-20)^2}{6}+10
-$$
-
-При \(20 \le X \le 45\):
-
-$$
-Q(X)=3(X-32.5)+50
-$$
-
-При \(45 < X \le 70\):
-
-$$
-Q(X)=2\sqrt{X-45+1}+60
-$$
-
-где:
-- \(X\) — входное значение параметра, допустимый диапазон от 5 до 70;
-- \(Q(X)\) — вычисленное значение расхода азота.
-
-Если значение \(X\) не входит в диапазон [5; 70], программа сообщает об ошибке.
-## 4. Ручная проверка математической модели
-
-Проверим вычисления для трёх значений, каждое из которых относится к отдельной ветви функции.
-
-**Пример 1.** (X=10), первая ветвь:
-
-$$
-Q(10)=\dfrac{(10-20)^2}{6}+10
-=\dfrac{100}{6}+10
-\approx26.67.
-$$
-
-**Пример 2.** (X=32.5), вторая ветвь:
-
-$$
-Q(32.5)=3(32.5-32.5)+50=50.
-$$
-
-**Пример 3.** (X=60), третья ветвь:
-
-$$
-Q(60)=2\sqrt{60-45+1}+60
-=2\sqrt{16}+60
-=2\cdot4+60=68.
-$$
-
-| № | Входное значение (X) | Ветвь функции | Результат (Q) |
-|:--:|:--:|:--|:--:|
-| 1 | 10 | Первая | 26.67 |
-| 2 | 32.5 | Вторая | 50.00 |
-| 3 | 60 | Третья | 68.00 |
-
-Дополнительно проверяются граничные значения: при (X=5) и (X=70) программа должна выполнять расчёт, а при (X=4) — сообщать о выходе за допустимый диапазон.
-
-## 5. Алгоритм работы программы
-
-1. Начало программы.
-2. Вывод приглашения для ввода значения (X).
-3. Считывание значения (X).
-4. Проверка успешности ввода.
-5. Проверка условия (5\le X\le70).
-6. Если ввод некорректен или значение выходит за диапазон, вывод сообщения об ошибке и завершение программы.
-7. Если значение допустимо, вызов функции `calculate_q`.
-8. Вычисление (Q) по соответствующей ветви кусочной функции.
-9. Вывод значений (X) и (Q).
-10. Конец программы.
-
-## 6. Структура программы
-
-| Функция | Назначение |
-|:--|:--|
-| `read_x` | Считывает значение (X); возвращает 1 при успешном вводе и 0 при ошибке |
-| `is_valid_x` | Проверяет, входит ли (X) в диапазон от 5 до 70 включительно |
-| `calculate_q` | Вычисляет (Q) по заданной кусочной функции |
-| `determine_state` | Заготовка функции определения состояния; будет реализована на следующем этапе после задания критериев контроля |
-| `main` | Организует ввод, проверку данных, вызов расчёта и вывод результата |
-
-## 7. Блок-схема
-
-<img width="577" height="982" alt="image" src="https://github.com/user-attachments/assets/a3033c9a-2012-4eba-901b-401133c6b4ef" />
-
-[Ссылка на блок-схему 1](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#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)
+### Блок-схема
+<img width="501" height="733" alt="Диаграмма без названия drawio" src="https://github.com/user-attachments/assets/54ee1913-424e-4f13-bfb8-c48a2ecc2f2e" />
 
 
-## 8. Реализация программы (КТ1)
 
-Программа написана на языке C. 
+![Ссылка на блок-схему](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&title=%D0%94%D0%B8%D0%B0%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B0%20%D0%B1%D0%B5%D0%B7%20%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F.drawio.png&dark=auto#R%3Cmxfile%3E%3Cdiagram%20name%3D%22%D0%A1%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0-1%22%20id%3D%22ECTnMw8LokP2q105dwok%22%3E7Zpdb9sgFIZ%2FjaV20ioC%2Fkgum7bbbiZt6sW6S2pT2xoxHiFLul%2B%2Fg40DdpImzbzMrRopLhwOGL8PBwONR65mq4%2BSltlnkTDuYZSsPHLtYTzyJwT%2BaMtjbRlHuDakMk%2BMkzXc5r%2BZMSJjXeQJm7cclRBc5WXbGIuiYLFq2aiUYtl2exC8fdeSpmzDcBtTvmn9licqM0%2BBI2v%2FxPI0a%2B48Cid1yYw2zuZJ5hlNxNIxkRuPXEkhVJ2ara4Y1%2BI1utT1PuwoXXdMskIdUmGuqFSblUw7c%2FXYPDJUA3UhM11muWK3JY11yRIAgy1TMw65ESQfcs6vBBeyqkceqg%2FY50qKH8wpQdVH1xCF2mavazQCgzTTule%2FKF%2BYXnnXyJtc6%2BsUeXD7cdSk4TqtrjemEpOKrZynM3p8ZGLGlHwEl8xBFhg%2BS4t31DAzrRDf5M0gbrLUDK503bLVHxIGwXYceVEuDsIB46bUSfCinDMuUklnoFDJZA53ZbJb9sUW7Ce4Yk3Q%2FR%2Bi1XWKDT999cHrDr5njQ1Y65oBfI2DgY0idN4b8nEH%2BaiNfER6YJ6weEvYbiKXmZjdL%2BYDi0ANxcMhnelOcFW5IDCRD0dBGG%2BBEHYg4DYE3AeEUooDKYhFkTBdCw2RhE6hszOdfl%2BBgFhA77TNMZ1XzAAQCquURjZCts3nIQs3kWHURhaEHWR9zJUQN%2FhVxU3Fzg9OGDok6il0DgPxAkKHdMOF4IvgfB0lwSmjhIx7okNeCx1s6Mx%2FSrUm5Ad2ErOkwj5J7VsHBKgHUmKh3hZ%2F9eIPFnfTrUvAr2d3%2FS3u%2FA5U0oYa4h6gsiI5hOiAd1eXDoJ6pxVUgMLeOOzZV0W9cEhSZmTXyRaHbWjEQsZNtNktsksMWrk1WSFVJlJRUH5jrdP2hOowZKtc3WnzRWBy35uSAh7LKdLZ76aB3YR3kYR%2Bp8w813pjuYlHMk5V%2Fqutyd9qjY%2FT2tn%2Fvlytmw3diaQmx0ltt539Kj1ydHakvTM1rM5VWR%2FzFqf3jE9p%2FCOtOtdUKkShO6wnqDym%2FJLnaQHme6GU0G9LagwxdKl6M26SdHaF3WnRNwdNp%2BPsD4tzXxE1BM52K7n9bDFozptOBjs4GjZ%2BC%2Br9Qb2D9umDOhwW59cU1M7OdyhRHR1H23kNDRP3Iasiu709UGyzHUAXJJyEu%2FWvWruUkj46DqXICzV3bvZFG2yjUfeoBXX%2BTbbHH0dP%2B4%2FR3%2FkH46f9%2Faf9IVErYkfmWu2DB%2Bv4%2BME66LnpnwzW3kZmGA5vJEyOHwnkbSQ895QCHae2e3z4cuU252X9aw1Z%2B6uKOg7sb1PIzR8%3D%3C%2Fdiagram%3E%3C%2Fmxfile%3E)
 
-В программе используются отдельные функции для ввода значения, проверки допустимого диапазона и вычисления индикатора. Функция `determine_state` добавлена как заглушка: критерии определения состояния в исходных замечаниях не заданы, поэтому она пока не выполняет классификацию.
+## Реализация программы
 
-## 9. Проверка контрольного примера
+Программа написана на языке C
 
-Для контрольного примера используется значение (X=32.5).
+```c
+#include <stdio.h>
+#include <locale.h>
+#include <math.h>
 
-По второй ветви функции:
+main() {
+	start();
+}
 
-$$
-Q(32.5)=3(32.5-32.5)+50=50.00.
-$$
+double Q(double X) {
+	if (X < 20) {
+		X = ((X - 20) * (X - 20)) / 6 + 10;
+	}
+	else if (X >= 20 && X <= 45) {
+		X = 3 * (X - 32.5) + 50;
+	}
+	else if (X > 45) {
+		X = 2 * sqrt(X - 45 + 1) + 60;
+	}
+	return X;
+}
 
-Ожидаемый результат: (Q=50.00).
-
-Пример ввода и вывода программы:
-
-```text
-Введите значение X: 32.5
-
-Результат расчёта:
-X = 32.50
-Q = 50.00
+int start()
+{
+	setlocale(LC_ALL, "RUS");
+	double X;
+	printf("Введите показатель X (от 5 до 70): ");
+	scanf("%lf", &X);
+	if (X >= 5 && X <= 70) {
+		printf("Итоговое значение Q = %.2lf\\n", Q(X));
+	}
+	else {
+		printf("Ошибка! Значение должно быть от 5 до 70.\\n");
+	}
+}
 ```
+## Результат работы программы
+```
+Введите показатель X (от 5 до 70): 32,5
+Итоговое значение Q = 50.00
+```
+## Информация о разработчике
+```
+Имя: Страхова Виктория Викторовна
+Группа: бИЦТ-261
+Вариант: 33
 
-## 10. Информация о разработчике
-
-- **Студент:** Страхова Виктория Викторовна
-- **Группа:** бИЦТ-261
-- **Вариант:** 33
-- **Язык программирования:** C
