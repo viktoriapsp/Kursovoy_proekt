@@ -686,3 +686,506 @@ Q = 57.02
 Программа определяет состояние процесса по рассчитанному значению Q и выводит входное значение X, показатель Q и состояние процесса.
 
 Проведено тестирование на нормальном, выходящем за допустимую границу и граничных значениях. Результаты программы совпадают с ручными расчётами.
+
+# КТ3. Мониторинг реактора: расход азота
+
+### 1. Цель работы
+
+Разработка модульной программы на языке C для мониторинга расхода азота в реакторе. Программа считывает измерения из текстового файла, вычисляет значение Q и определяет состояние процесса.
+
+### 2. Математическая модель
+
+Допустимый диапазон входных значений:
+
+5 ≤ X ≤ 70.
+
+Функция расчёта:
+
+\[
+Q(X)=
+\begin{cases}
+\dfrac{(X-20)^2}{6}+10, & X<20,\\
+3(X-32.5)+50, & 20\leq X\leq45,\\
+2\sqrt{X-44}+60, & X>45.
+\end{cases}
+\]
+
+Номинальное значение Q0 = 50.
+
+Допустимое отклонение Δ = 7.
+
+Состояние процесса:
+- НОРМА — если |Q - 50| ≤ 7.
+- ОТКЛОНЕНИЕ — если |Q - 50| > 7.
+
+### 3. Структура программы
+
+| Файл | Назначение |
+|---|---|
+| `main.c` | Главная функция и меню |
+| `data.h` | Константы и объявления функций |
+| `data.c` | Расчёт Q и определение состояния |
+| `processing.h` | Объявления функций обработки |
+| `processing.c` | Чтение и обработка файла, ручной ввод и тесты |
+| `test.txt` | Файл с тестовыми измерениями |
+| `data.txt` | Файл с 40 измерениями |
+| `empty.txt` | Пустой файл |
+
+### 4. Исходный код программы
+
+#### Файл main.c
+
+```c
+#include <stdio.h>
+#include <locale.h>
+#include "data.h"
+#include "processing.h"
+
+char file_name[100] = "test.txt";
+int only_alarms = 0;
+
+void show_menu()
+{
+    printf("\nФайл: %s\n", file_name);
+    printf("------------------------------\n");
+    printf("1 - Обработать файл\n");
+    printf("2 - Выбрать другой файл\n");
+    printf("3 - Все записи / только отклонения\n");
+    printf("4 - Ввести X вручную\n");
+    printf("5 - Запустить тесты\n");
+    printf("0 - Выход\n");
+    printf("Ваш выбор: ");
+}
+
+int main(void)
+{
+    setlocale(LC_ALL, "");
+    setlocale(LC_NUMERIC, "C");
+
+    char line[100];
+    int choice = -1;
+
+    welcome();
+
+    while (choice != 0)
+    {
+        show_menu();
+
+        if (read_line(stdin, line, 100) == 0)
+            break;
+
+        if (sscanf(line, "%d", &choice) != 1)
+            choice = -1;
+
+        if (choice == 1)
+        {
+            open_file(file_name);
+        }
+        else if (choice == 2)
+        {
+            printf("Введите имя файла: ");
+
+            if (read_line(stdin, file_name, 100) == 0)
+                break;
+
+            if (file_name[0] == '\0')
+                printf("Имя файла не введено.\n");
+        }
+        else if (choice == 3)
+        {
+            only_alarms = !only_alarms;
+
+            if (only_alarms == 1)
+                printf("Показаны только отклонения и ошибки.\n");
+            else
+                printf("Показаны все записи.\n");
+        }
+        else if (choice == 4)
+        {
+            manual_input();
+        }
+        else if (choice == 5)
+        {
+            run_tests();
+        }
+        else if (choice != 0)
+        {
+            printf("Нет такого пункта меню!\n");
+        }
+    }
+
+    printf("\nПрограмма завершена.\n");
+
+    return 0;
+}
+```
+
+#### Файл data.h
+
+```c
+#ifndef DATA_H
+#define DATA_H
+
+#define X_MIN 5.0
+#define X_MAX 70.0
+#define Q0 50.0
+#define DELTA 7.0
+
+#define STATE_NORMA 0
+#define STATE_OTKLONENIE 1
+
+void welcome();
+double calc_q(double X);
+int is_valid_x(double X);
+int control_q(double Q);
+const char* state_name(int state);
+
+#endif
+```
+
+#### Файл data.c
+
+```c
+#include <stdio.h>
+#include <math.h>
+#include "data.h"
+
+void welcome()
+{
+    printf("\n====================================\n");
+    printf(" Мониторинг реактора: расход азота\n");
+    printf(" Вариант 33\n");
+    printf(" Допустимый диапазон X: %.0f - %.0f\n",
+           X_MIN, X_MAX);
+    printf("====================================\n");
+}
+
+double calc_q(double X)
+{
+    if (X < 20.0)
+    {
+        return (X - 20.0) * (X - 20.0) / 6.0 + 10.0;
+    }
+    else if (X <= 45.0)
+    {
+        return 3.0 * (X - 32.5) + 50.0;
+    }
+    else
+    {
+        return 2.0 * sqrt(X - 44.0) + 60.0;
+    }
+}
+
+int is_valid_x(double X)
+{
+    return X >= X_MIN && X <= X_MAX;
+}
+
+int control_q(double Q)
+{
+    if (fabs(Q - Q0) <= DELTA)
+        return STATE_NORMA;
+
+    return STATE_OTKLONENIE;
+}
+
+const char* state_name(int state)
+{
+    if (state == STATE_NORMA)
+        return "НОРМА";
+
+    return "ОТКЛОНЕНИЕ";
+}
+```
+
+#### Файл processing.h
+
+```c
+#ifndef PROCESSING_H
+#define PROCESSING_H
+
+#include <stdio.h>
+
+int read_line(FILE* in, char* line, int size);
+void open_file(const char* name);
+void manual_input();
+void run_tests();
+
+#endif
+```
+
+#### Файл processing.c
+
+```c
+#include <stdio.h>
+#include <math.h>
+#include "data.h"
+#include "processing.h"
+
+extern int only_alarms;
+
+int read_line(FILE* in, char* line, int size)
+{
+    if (fgets(line, size, in) == NULL)
+        return 0;
+
+    for (int i = 0; line[i] != '\0'; i++)
+    {
+        if (line[i] == '\n')
+        {
+            line[i] = '\0';
+            break;
+        }
+    }
+
+    return 1;
+}
+
+void open_file(const char* name)
+{
+    FILE* in = fopen(name, "r");
+
+    if (in == NULL)
+    {
+        printf("Ошибка: не удалось открыть файл %s\n", name);
+        return;
+    }
+
+    char line[100];
+    char extra;
+    double X, Q;
+    int count = 0;
+    int state;
+
+    printf("\nРезультаты обработки:\n");
+
+    while (read_line(in, line, 100) == 1)
+    {
+        if (line[0] == '\0')
+            continue;
+
+        count++;
+
+        if (sscanf(line, "%lf %c", &X, &extra) != 1)
+        {
+            printf("%d) Ошибка: запись не является числом\n", count);
+            continue;
+        }
+
+        if (is_valid_x(X) == 0)
+        {
+            printf("%d) X = %.2lf — значение вне диапазона [5; 70]\n",
+                   count, X);
+            continue;
+        }
+
+        Q = calc_q(X);
+        state = control_q(Q);
+
+        if (only_alarms == 0 || state == STATE_OTKLONENIE)
+        {
+            printf("%d) X = %.2lf  Q = %.2lf  %s\n",
+                   count, X, Q, state_name(state));
+        }
+    }
+
+    if (ferror(in))
+    {
+        printf("Ошибка чтения файла!\n");
+    }
+    else if (count == 0)
+    {
+        printf("Файл пуст.\n");
+    }
+    else
+    {
+        printf("Конец файла. Записей: %d\n", count);
+    }
+
+    fclose(in);
+}
+
+void manual_input()
+{
+    char line[100];
+    char extra;
+    double X, Q;
+
+    printf("Введите X: ");
+
+    if (read_line(stdin, line, 100) == 0)
+        return;
+
+    if (sscanf(line, "%lf %c", &X, &extra) != 1)
+    {
+        printf("Ошибка: введено не число!\n");
+        return;
+    }
+
+    if (is_valid_x(X) == 0)
+    {
+        printf("Ошибка: X вне диапазона [5; 70]\n");
+        return;
+    }
+
+    Q = calc_q(X);
+
+    printf("Q = %.2lf\n", Q);
+    printf("Состояние: %s\n", state_name(control_q(Q)));
+}
+
+void run_tests()
+{
+    double tests[] = {
+        32.5,
+        30,
+        30.1666667,
+        34.8333333,
+        34.84,
+        60,
+        5,
+        70,
+        4,
+        71
+    };
+
+    double expected[] = {
+        50.00,
+        42.50,
+        43.00,
+        57.00,
+        57.02,
+        68.00,
+        47.50,
+        70.20,
+        0.00,
+        0.00
+    };
+
+    printf("\nРезультаты тестирования:\n");
+
+    for (int i = 0; i < 10; i++)
+    {
+        if (is_valid_x(tests[i]) == 0)
+        {
+            printf("X = %.2lf — вне диапазона\n", tests[i]);
+        }
+        else
+        {
+            double Q = calc_q(tests[i]);
+
+            printf("X = %.2lf  Q = %.2lf  Ожидалось: %.2lf  %s\n",
+                   tests[i], Q, expected[i],
+                   fabs(Q - expected[i]) <= 0.01 ?
+                   "Совпадает" : "Расхождение");
+        }
+    }
+}
+```
+
+### 5. Входные файлы
+
+По умолчанию программа открывает `test.txt`.
+
+Пример содержимого `test.txt`:
+
+```text
+32.5
+30
+30.1666667
+34.8333333
+34.84
+60
+abc
+75
+```
+
+Файл `data.txt` содержит 40 измерений:
+
+```text
+32.5
+30
+30.1666667
+34.8333333
+34.84
+60
+25
+20
+15
+10
+5
+45
+50
+55
+65
+70
+35
+40
+42
+43
+44
+46
+48
+52
+54
+56
+58
+62
+64
+66
+68
+12
+18
+22
+28
+31
+33
+36
+38
+41
+```
+
+Файл `empty.txt` остаётся пустым.
+
+### 6. Алгоритм обработки измерения
+
+1. Открытие файла.
+2. Чтение очередной строки.
+3. Проверка пустой строки.
+4. Получение значения X.
+5. Проверка корректности числа.
+6. Проверка диапазона X от 5 до 70.
+7. Вычисление Q.
+8. Определение состояния процесса.
+9. Вывод результата с учётом выбранного режима.
+10. Переход к следующей строке.
+11. Закрытие файла.
+
+### 7. Обработка ошибок
+
+| Ситуация | Реакция программы |
+|---|---|
+| Файл не открывается | Вывод сообщения об ошибке |
+| Запись не является числом | Вывод ошибки и переход к следующей записи |
+| X вне диапазона 5–70 | Вывод ошибки, Q не вычисляется |
+| Пустая строка | Пропускается |
+| Пустой файл | Вывод сообщения «Файл пуст» |
+| Конец файла | Вывод количества обработанных непустых записей |
+
+### 8. Проверка работы программы
+
+| X | Ожидаемое Q | Состояние |
+|---:|---:|---|
+| 32.5 | 50.00 | НОРМА |
+| 30 | 42.50 | ОТКЛОНЕНИЕ |
+| 30.1667 | 43.00 | НОРМА |
+| 34.8333 | 57.00 | НОРМА |
+| 34.84 | 57.02 | ОТКЛОНЕНИЕ |
+| 60 | 68.00 | ОТКЛОНЕНИЕ |
+| 5 | 47.50 | НОРМА |
+| 70 | 70.20 | ОТКЛОНЕНИЕ |
+
+### 9. Вывод
+
+В ходе выполнения КТ3 разработана модульная программа мониторинга расхода азота в реакторе. Реализованы чтение файла построчно, проверка входных данных, вычисление математической модели, определение состояния процесса, фильтрация результатов, ручной ввод измерений и тестирование программы.
+
