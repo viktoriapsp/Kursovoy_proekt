@@ -1,11 +1,11 @@
-#ifndef PROCESSING_H
+﻿#ifndef PROCESSING_H
 #define PROCESSING_H
 
 #include <stdio.h>
 
 int read_line(FILE* in, char* line, int size);
-void open_file(const char* name);
-void manual_input();
-void run_tests();
+int open_file(const char* name, double** q, int* n, int only_alarms);
+void manual_input(void);
+void run_tests(void);
 
 #endif

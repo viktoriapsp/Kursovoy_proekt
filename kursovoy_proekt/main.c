@@ -1,18 +1,24 @@
+﻿
 #include <stdio.h>
 #include <locale.h>
 #include "data.h"
 #include "processing.h"
+#include "statistics.h"
+#include "dynamic_array.h"
 
 char file_name[100] = "measurements.txt";
 int only_alarms = 0;
 
 int main(void)
 {
-    setlocale(LC_ALL, "R");
+    setlocale(LC_ALL, "RUS");
     setlocale(LC_NUMERIC, "C");
 
     char line[100];
     int choice = -1;
+
+    double* q = NULL;
+    int n = 0;
 
     welcome();
 
@@ -36,7 +42,31 @@ int main(void)
 
         if (choice == 1)
         {
-            open_file(file_name);
+            free_array(&q);
+            n = 0;
+
+            if (open_file(file_name, &q, &n, only_alarms) == 0)
+            {
+                printf("Не удалось обработать файл.\n");
+            }
+            else if (n < 27)
+            {
+                printf("Недостаточно данных для статистики Q[16..27].\n");
+            }
+            else
+            {
+                int start = 15;
+                int end = 26;
+
+                int min_index = find_min_index(q, start, end);
+                int max_index = find_max_index(q, start, end);
+
+                printf("\nСтатистика для Q[16..27]:\n");
+                printf("Минимум: %.2lf (элемент %d)\n",
+                    find_min(q, start, end), min_index + 1);
+                printf("Максимум: %.2lf (элемент %d)\n",
+                    find_max(q, start, end), max_index + 1);
+            }
         }
         else if (choice == 2)
         {
@@ -61,6 +91,8 @@ int main(void)
             printf("Нет такого пункта!\n");
         }
     }
+
+    free_array(&q);
 
     printf("Программа завершена.\n");
 
