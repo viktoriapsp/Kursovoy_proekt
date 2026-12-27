@@ -235,3 +235,104 @@
 49) X = 68.00  Q = 69.80  ОТКЛОНЕНИЕ
 50) X = 70.00  Q = 70.20  ОТКЛОНЕНИЕ
 Конец файла. Записей: 50
+```
+
+### Блок-схема обработки файла
+
+<img width="951" height="2402" alt="image" src="https://github.com/user-attachments/assets/223155eb-e64d-45ac-9c92-3beb0df1c73d" />
+
+[Блок-схема обработки
+
+
+файла](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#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)
+
+---
+---
+
+## 9. Контрольная точка 4 — статистическая обработка последовательности
+
+На четвёртом этапе реализован динамический массив для хранения рассчитанных значений Q и отдельный модуль статистической обработки.
+
+Для статистического анализа используется часть последовательности:
+
+**Q[16..27]**
+
+В указанном диапазоне определяются минимальное и максимальное значения, а также номера элементов, в которых они находятся.
+
+Для выполнения статистической обработки реализованы функции:
+- `find_min` — поиск минимального значения;
+- `find_max` — поиск максимального значения;
+- `find_min_index` — поиск номера минимального элемента;
+- `find_max_index` — поиск номера максимального элемента.
+
+### Результаты статистической обработки
+
+~~~text
+Статистика для Q[16..27]:
+Минимум: 48.50 (элемент 16)
+Максимум: 87.50 (элемент 22)
+~~~
+
+Полученные результаты показывают, что минимальное значение в рассматриваемой последовательности равно 48.50, а максимальное — 87.50.
+
+### Блок-схема статистической обработки
+
+<img width="542" height="922" alt="image" src="https://github.com/user-attachments/assets/0450c559-9b28-44ae-92d6-9ec137d57421" />
+
+[Блок-схема статистической обработки](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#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)
+
+### Результат работы статистического модуля
+
+<img width="251" height="47" alt="Снимок экрана 2026-12-27 133753" src="https://github.com/user-attachments/assets/944a9eda-9b09-4195-b62f-10753e112847" />
+
+---
+
+## 10. Проверка работы программы
+
+Дополнительно были проверены ручной ввод и обработка некорректных данных.
+
+### Ручной ввод
+
+При вводе значения X = 32.5 программа рассчитывает Q = 50.00 и определяет состояние системы как «НОРМА».
+
+<img width="197" height="72" alt="Снимок экрана 2026-12-27 133919" src="https://github.com/user-attachments/assets/5e07848b-cd77-4d50-80cc-65cf310f000f" />
+
+### Проверка некорректных данных
+
+Проверена реакция программы на следующие значения:
+- `71` — значение X выходит за допустимый диапазон;
+- `abc` — введено некорректное значение вместо числа.
+
+В обоих случаях программа должна сообщать об ошибке ввода.
+
+<img width="383" height="53" alt="Снимок экрана 2026-12-27 134033" src="https://github.com/user-attachments/assets/1c181a7d-63c2-4ffe-875f-a9922de691c6" />
+<img width="212" height="42" alt="Снимок экрана 2026-12-27 134116" src="https://github.com/user-attachments/assets/0159b154-ccba-48d6-894f-a695f555b880" />
+
+Также проверена обработка пустого файла и файла с некорректными записями. Программа сообщает об ошибках и продолжает работу без аварийного завершения.
+
+---
+
+## 11. Работа программы
+
+Главное меню предоставляет пользователю доступ ко всем основным функциям программы:
+
+- обработка файла;
+- выбор другого файла;
+- переключение режима отображения результатов;
+- ручной ввод значения X;
+- запуск тестов;
+- выход из программы.
+
+<img width="462" height="362" alt="Снимок экрана 2026-12-27 125954" src="https://github.com/user-attachments/assets/b655bfa1-398f-4a66-ab88-e604e35cd1d7" />
+
+---
+
+## 12. Вывод
+
+В ходе выполнения курсового проекта была разработана программа для мониторинга расхода азота в реакторе.
+
+Реализованы расчёт выходного параметра по кусочно-заданной функции, обработка измерений из текстового файла, ручной ввод данных, проверка корректности значений и определение состояния системы.
+
+Также реализованы динамический массив и отдельный модуль статистической обработки, позволяющий находить минимальное и максимальное значения заданного участка последовательности.
+
+Проведено тестирование основных функций программы. Полученные результаты соответствуют математической модели и заданным условиям.
