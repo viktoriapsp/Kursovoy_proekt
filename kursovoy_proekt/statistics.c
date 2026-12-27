@@ -1,9 +1,9 @@
-﻿#include <stddef.h>
+#include <stddef.h>
 #include "statistics.h"
 
-int find_min_index(const double q[], int start, int end)
+int find_min_index(const double q[], int n, int start, int end)
 {
-    if (q == NULL || start < 0 || end < start)
+    if (q == NULL || n <= 0 || start < 0 || end < start || end >= n)
         return -1;
 
     int min_index = start;
@@ -17,9 +17,9 @@ int find_min_index(const double q[], int start, int end)
     return min_index;
 }
 
-int find_max_index(const double q[], int start, int end)
+int find_max_index(const double q[], int n, int start, int end)
 {
-    if (q == NULL || start < 0 || end < start)
+    if (q == NULL || n <= 0 || start < 0 || end < start || end >= n)
         return -1;
 
     int max_index = start;
@@ -33,9 +33,9 @@ int find_max_index(const double q[], int start, int end)
     return max_index;
 }
 
-double find_min(const double q[], int start, int end)
+double find_min(const double q[], int n, int start, int end)
 {
-    int index = find_min_index(q, start, end);
+    int index = find_min_index(q, n, start, end);
 
     if (index == -1)
         return 0.0;
@@ -43,9 +43,9 @@ double find_min(const double q[], int start, int end)
     return q[index];
 }
 
-double find_max(const double q[], int start, int end)
+double find_max(const double q[], int n, int start, int end)
 {
-    int index = find_max_index(q, start, end);
+    int index = find_max_index(q, n, start, end);
 
     if (index == -1)
         return 0.0;

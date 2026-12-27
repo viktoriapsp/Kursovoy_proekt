@@ -3,6 +3,7 @@
 #include "data.h"
 #include "processing.h"
 #include "dynamic_array.h"
+#include "statistics.h"
 
 int read_line(FILE* in, char* line, int size)
 {
@@ -23,11 +24,8 @@ int read_line(FILE* in, char* line, int size)
 
 int open_file(const char* name, double** q, int* n, int only_alarms)
 {
-    if (q == NULL || n == NULL)
+    if (q == NULL || n == NULL || *q != NULL || *n != 0)
         return 0;
-
-    *q = NULL;
-    *n = 0;
 
     FILE* in = fopen(name, "r");
 
@@ -102,6 +100,15 @@ int open_file(const char* name, double** q, int* n, int only_alarms)
     return 1;
 }
 
+static void clear_input_line(void)
+{
+    int symbol;
+
+    while ((symbol = getchar()) != '\n' && symbol != EOF)
+    {
+    }
+}
+
 void manual_input()
 {
     double X, Q;
@@ -111,7 +118,7 @@ void manual_input()
     if (scanf("%lf", &X) != 1)
     {
         printf("Ошибка: введено не число!\n");
-        while (getchar() != '\n');
+        clear_input_line();
         return;
     }
 
@@ -127,14 +134,14 @@ void manual_input()
         printf("Состояние: %s\n", state_name(control_q(Q)));
     }
 
-    while (getchar() != '\n');
+    clear_input_line();
 }
 
 void run_tests()
 {
     double tests[] = { 32.5, 30, 30.1666667, 34.8333333, 34.84, 60 };
 
-    printf("\nТестирование программы:\n");
+    printf("\nТестирование математической модели:\n");
 
     for (int i = 0; i < 6; i++)
     {
@@ -143,4 +150,49 @@ void run_tests()
         printf("X = %.2lf  Q = %.2lf  %s\n",
             tests[i], Q, state_name(control_q(Q)));
     }
+
+    printf("\nТестирование статистических функций:\n");
+
+    double one_value[] = { 42.0 };
+    double several_values[] = { 8.0, 3.0, 6.0, 9.0 };
+    double same_values[] = { 7.0, 7.0, 7.0 };
+
+    printf("Пустой массив: %s\n",
+        find_min_index(NULL, 0, 0, 0) == -1 ? "ОК" : "ОШИБКА");
+
+    printf("Один элемент: %s\n",
+        find_min_index(one_value, 1, 0, 0) == 0 &&
+        find_max_index(one_value, 1, 0, 0) == 0 &&
+        find_min(one_value, 1, 0, 0) == 42.0 &&
+        find_max(one_value, 1, 0, 0) == 42.0 ? "ОК" : "ОШИБКА");
+
+    printf("Несколько элементов: %s\n",
+        find_min_index(several_values, 4, 0, 3) == 1 &&
+        find_max_index(several_values, 4, 0, 3) == 3 ? "ОК" : "ОШИБКА");
+
+    printf("Одинаковые значения: %s\n",
+        find_min_index(same_values, 3, 0, 2) == 0 &&
+        find_max_index(same_values, 3, 0, 2) == 0 ? "ОК" : "ОШИБКА");
+
+    printf("Некорректные границы: %s\n",
+        find_min_index(one_value, 1, 0, 1) == -1 ? "ОК" : "ОШИБКА");
+
+    double* test_array = NULL;
+    int test_n = 0;
+    int capacity = 0;
+    int growth_ok = 1;
+
+    for (int i = 0; i < 50; i++)
+    {
+        if (add_element(&test_array, &test_n, &capacity, (double)i) == 0)
+        {
+            growth_ok = 0;
+            break;
+        }
+    }
+
+    printf("Рост динамического массива до 50 элементов: %s\n",
+        growth_ok && test_n == 50 && capacity == 80 ? "ОК" : "ОШИБКА");
+
+    free_array(&test_array);
 }

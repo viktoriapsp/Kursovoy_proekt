@@ -49,23 +49,23 @@ int main(void)
             {
                 printf("Не удалось обработать файл.\n");
             }
-            else if (n < 27)
-            {
-                printf("Недостаточно данных для статистики Q[16..27].\n");
-            }
             else
             {
-                int start = 15;
-                int end = 26;
+                int min_index = find_min_index(q, n, 15, 26);
+                int max_index = find_max_index(q, n, 15, 26);
 
-                int min_index = find_min_index(q, start, end);
-                int max_index = find_max_index(q, start, end);
-
-                printf("\nСтатистика для Q[16..27]:\n");
-                printf("Минимум: %.2lf (элемент %d)\n",
-                    find_min(q, start, end), min_index + 1);
-                printf("Максимум: %.2lf (элемент %d)\n",
-                    find_max(q, start, end), max_index + 1);
+                if (min_index == -1 || max_index == -1)
+                {
+                    printf("Недостаточно данных для статистики Q[16..27].\n");
+                }
+                else
+                {
+                    printf("\nСтатистика для Q[16..27]:\n");
+                    printf("Минимум: %.2lf (элемент %d)\n",
+                        find_min(q, n, 15, 26), min_index + 1);
+                    printf("Максимум: %.2lf (элемент %d)\n",
+                        find_max(q, n, 15, 26), max_index + 1);
+                }
             }
         }
         else if (choice == 2)
