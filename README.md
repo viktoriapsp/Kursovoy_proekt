@@ -173,8 +173,8 @@ Q=2\sqrt{16}+60=68
 
 
 
-![Результаты тестирования](<img width="421" height="185" alt="Снимок экрана 2026-12-27 133617" src="https://github.com/user-attachments/assets/3956140d-d67e-414c-b5fa-2cb375afc697" />
-)
+<img width="421" height="185" alt="Снимок экрана 2026-12-27 133617" src="https://github.com/user-attachments/assets/3956140d-d67e-414c-b5fa-2cb375afc697" />
+
 
 ---
 
@@ -298,7 +298,7 @@ Q=2\sqrt{16}+60=68
 ### Результат работы статистического модуля
 
 
-![Статистическая обработка](<img width="251" height="47" alt="Снимок экрана 2026-12-27 133753" src="https://github.com/user-attachments/assets/944a9eda-9b09-4195-b62f-10753e112847" />)
+<img width="251" height="47" alt="Снимок экрана 2026-12-27 133753" src="https://github.com/user-attachments/assets/944a9eda-9b09-4195-b62f-10753e112847" />
 
 ---
 
@@ -310,9 +310,7 @@ Q=2\sqrt{16}+60=68
 
 При вводе значения X = 32.5 программа рассчитывает Q = 50.00 и определяет состояние системы как «НОРМА».
 
-<!-- ВСТАВИТЬ СКРИНШОТ РУЧНОГО ВВОДА X = 32.5 -->
-
-![Ручной ввод](<img width="197" height="72" alt="Снимок экрана 2026-12-27 133919" src="https://github.com/user-attachments/assets/5e07848b-cd77-4d50-80cc-65cf310f000f" />)
+<img width="197" height="72" alt="Снимок экрана 2026-12-27 133919" src="https://github.com/user-attachments/assets/5e07848b-cd77-4d50-80cc-65cf310f000f" />
 
 
 ### Проверка некорректных данных
@@ -323,7 +321,7 @@ Q=2\sqrt{16}+60=68
 
 В обоих случаях программа должна сообщать об ошибке ввода.
 
-![Проверка некорректного ввода](<img width="383" height="53" alt="Снимок экрана 2026-12-27 134033" src="https://github.com/user-attachments/assets/1c181a7d-63c2-4ffe-875f-a9922de691c6" />)
+<img width="383" height="53" alt="Снимок экрана 2026-12-27 134033" src="https://github.com/user-attachments/assets/1c181a7d-63c2-4ffe-875f-a9922de691c6" />
 <img width="212" height="42" alt="Снимок экрана 2026-12-27 134116" src="https://github.com/user-attachments/assets/0159b154-ccba-48d6-894f-a695f555b880" />
 
 Также проверена обработка пустого файла и файла с некорректными записями. Программа сообщает об ошибках и продолжает работу без аварийного завершения.
